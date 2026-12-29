@@ -298,6 +298,32 @@
   .risk-item.checked .risk-check { border-color: var(--primary); background: var(--primary); color: white; }
   .risk-text { font-size: 15px; font-weight: 500; }
 
+  /* ── 체크리스트: 종이 양식처럼 줄마다 확인 / 해당없음 체크박스 ── */
+  #cl-list { margin: 0 -8px; }
+  .cl-head, #cl-list .risk-item { display: grid; grid-template-columns: 1fr 48px 48px; align-items: center; }
+  .cl-head {
+    margin-top: 12px; padding: 7px 0 7px 12px;
+    background: #E3E9F1; border-radius: 8px 8px 0 0;
+    font-size: 12px; font-weight: 700; color: var(--text-sub);
+  }
+  .cl-head span + span { font-size: 11px; text-align: center; white-space: nowrap; letter-spacing: -0.3px; }
+  #cl-list .risk-item {
+    margin: 0; padding: 0 0 0 12px; min-height: 46px;
+    border: 0; border-bottom: 1px solid var(--border); border-radius: 0;
+    background: var(--white); box-shadow: none; gap: 0; cursor: default;
+  }
+  #cl-list .risk-item.checked, #cl-list .risk-item.na { background: #F5F8FC; }
+  #cl-list .risk-text { padding: 5px 4px 5px 0; font-size: 14px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  /* 누르는 자리는 칸 전체, 보이는 네모는 26px */
+  .cl-ok, .cl-na { align-self: stretch; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .cl-ok i, .cl-na i {
+    width: 26px; height: 26px; border: 2px solid #B4BFCC; border-radius: 6px; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-style: normal; font-size: 16px; font-weight: 700; color: #fff;
+  }
+  #cl-list .risk-item.checked .cl-ok i { background: var(--primary); border-color: var(--primary); }
+  #cl-list .risk-item.na .cl-na i { background: #5F6B7A; border-color: #5F6B7A; }
+
   /* ── 아웃트리거 카드 ── */
   .outrigger-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .out-card {
@@ -570,15 +596,13 @@
 <script src="page9_base.js"></script>
 <script src="wihae_base.js"></script>
 <script src="tbm_base.js"></script>
-<script src="cl_p1_base.js"></script>
-<script src="cl_p2_base.js"></script>
-<script src="cl_p3_base.js"></script>
-<script src="cl_p4_base.js"></script>
-<script src="cl_p5_base.js"></script>
-<script src="cl_p6_base.js"></script>
-<script src="cl_p7_base.js"></script>
-<script src="cl_p8_base.js"></script>
-<script src="cl_p9_base.js"></script>
+<script src="cl_form_D07.js"></script>
+<script src="cl_form_D08.js"></script>
+<script src="cl_form_D17.js"></script>
+<script src="cl_form_D18.js"></script>
+<script src="cl_form_D29.js"></script>
+<script src="cl_form_D32.js"></script>
+<script src="cl_form_D35.js"></script>
 </head>
 <body>
 <div class="phone">
@@ -667,6 +691,8 @@
       <div class="main-title" style="font-size:44px; margin-top:5px; padding-left:5px;">TBM 도우미</div>
     </div>
     <div class="main-body">
+      <!-- 작성 중이던 작업 이어하기 (안드로이드 재시작 대비) — renderDraftCard()가 채움 -->
+      <div id="draft-card" style="display:none;"></div>
       <div class="mode-card" onclick="go('s-camera')">
         <div class="mode-icon blue">📷</div>
         <div class="mode-info">
@@ -1078,66 +1104,14 @@
     <div class="body" style="overflow-y:auto; flex:1;">
       <div class="section-title">작업 전 안전 확인</div>
       <div class="section-sub" id="cl-gong-name">D17 · 수목 및 나뭇가지 자르기</div>
+      <div class="section-sub" style="margin-top:-14px;">항목마다 하나씩 고르세요</div>
 
-      <!-- 체크 항목 그룹 1 -->
-      <div style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.5px; margin-bottom:8px; margin-top:4px;">1. 작업준비</div>
-      <div id="cl-list">
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">작업 전 안전점검회의(TBM) 시행</div>
-        </div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">안전장구 착용 확인</div>
-        </div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">작업안전 체크리스트 점검</div>
-        </div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결</div>
-        </div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">공사안내판·교통안전 표지판·라바콘·고임목·구획 로프 설치 및 신호수·유도자 배치</div>
-        </div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">중장비 아웃트리거 적정설치 및 작업 반경 내 근방에 유도자 배치</div>
-        </div>
-
-        <div style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.5px; margin:14px 0 8px;">3. 충전부 방호</div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">접촉우려가 있거나 접근한계거리 내에서 작업 시 충전부 방호·방호구 사용</div>
-        </div>
-
-        <div style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.5px; margin:14px 0 8px;">4. 로프에 매달기</div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">전지대상 나무 또는 가지 로프에 매달기 — 낙하·비래 방지</div>
-        </div>
-
-        <div style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.5px; margin:14px 0 8px;">5. 수목 및 가지치기</div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">절연성능의 전기(엔진)톱 사용, 이동 시 엔진정지</div>
-        </div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">나무위 작업자 신체 지지의 적정성 여부 확인</div>
-        </div>
-        <div class="risk-item" onclick="toggleCL(this)">
-          <div class="risk-check"></div>
-          <div class="risk-text" style="font-size:14px;">절단작업 중인 나무밑의 작업원 대피</div>
-        </div>
-      </div>
+      <div id="cl-list"></div>
 
       <!-- 전체 체크 진행률 -->
       <div style="margin-top:16px; background:var(--primary-light); border-radius:12px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between;">
-        <div style="font-size:13px; font-weight:600; color:var(--primary);">확인 완료</div>
-        <div id="cl-count" style="font-size:18px; font-weight:900; color:var(--primary);">0 / 11</div>
+        <div id="cl-left" style="font-size:13px; font-weight:600; color:var(--primary);"></div>
+        <div id="cl-count" style="font-size:16px; font-weight:700; color:var(--primary);">0 / 11</div>
       </div>
 
       <!-- 모두확인 버튼 -->
@@ -1151,7 +1125,7 @@
         color:var(--primary);
         font-family:'Noto Sans KR',sans-serif;
         cursor:pointer;
-      ">✓ 모두 확인</button>
+      ">✓ 나머지 모두 확인</button>
     </div>
     <div class="bottom-bar">
       <button class="btn-primary" onclick="goFromChecklist()">다음 →</button>
@@ -1847,6 +1821,7 @@
     ]
   };
 
+  let riskGongCode = null;  // selectedRisks가 어느 공종에서 고른 것인지
   function renderRisk() {
     const { code, name } = selectedGong;
     const nameEl = document.getElementById('risk-gong-name');
@@ -1861,7 +1836,12 @@
       return;
     }
 
-    riskOrder = [];
+    // 같은 공종으로 되돌아온 경우 고른 순서대로 다시 누른다 (1순위 유지).
+    // 내부 선택은 비우고 시작해야 중복되지 않는다.
+    const keep = riskGongCode === code ? selectedRisks.map(r => r.hazard) : [];
+    riskGongCode  = code;
+    riskOrder     = [];
+    selectedRisks = [];
     document.getElementById('daily-banner').style.display = 'none';
 
     let inner = '';
@@ -1875,111 +1855,120 @@
       </div>`;
     });
     listEl.innerHTML = inner;
+    updateRiskFirst();
+    const els = Array.from(listEl.querySelectorAll('.risk-item'));
+    keep.forEach(h => {
+      const el = els.find(x => x.querySelector('.risk-text').textContent === h);
+      if (el && !el.classList.contains('checked')) toggleRisk(el);
+    });
   }
 
   // ── 체크리스트 데이터 ──
+  // 문구와 순서는 본부판(2026. 2. 23.) 양식의 확인 칸 순서와 같다. 순서를 바꾸면 clForms의 rows와 어긋난다.
   const checklistData = {
     'D07': [
       { group: '1. 작업준비', items: [
-        '전 인원 안전점검회의(TBM) 시행',
+        '작업 전 안전점검회의(TBM) 시행',
         '작업자 전원 참석 안전교육 및 작업내용 숙지',
-        '장구 점검(외관점검 및 절연장갑 공기압력 시험 등)',
-        '장구 착용(저압절연장갑·안전대·방염복·안전모·절연안전화·활선접근경보기·보안면 등)',
+        '안전장구 점검(외관점검 및 절연장갑 공기압력 시험 등)',
+        '안전장구 착용(저압절연장갑, 안전대, 방염복, 절연안전모, 절연안전화, 활선접근경보기, 보안면 등)',
+        '검전기 및 활선접근경보기 동작상태 확인',
         '작업안전 체크리스트 점검',
-        '공사안내판·교통안전 표지판·라바콘·고임목 설치',
-        '로프 설치 및 신호수·유도자 배치',
-        '경보음, 카메라, 센서 정상동작 여부 확인',
-        '차량 안전 및 통로확보, 감시자 배치',
-        '담당자(현장소장) 및 점검 확인자 지정',
-        '작업 시 고소작업차량·고소작업대·발판·계단형 리프트 활용(사다리 불가피 시 안전작업지침 준수)',
-        '이동식사다리 안전작업지침 준수여부 확인',
-        '작업 대상확인(경작업)',
-        '협소한 장소 사다리(조경폼 포함) 사용 주의',
-        '보호구(저압절연장갑 등) 착용',
-        '안전대 고리는 버킷 안전띠용 로프걸이에 체결',
+        '공사안내판, 교통안전 표지판, 라바콘, 고임목, 구획 로프 설치 및 신호수, 유도자 배치',
+        '후방경보음, 카메라, 센서 정상동작 여부 확인',
+        '보행자 안전 및 통로확보 감시자 배치',
+        '안전담당자(현장소장) 및 검전, 접지 확인자 지정',
+        '고소작업 시 고소작업차량, 고소작업대, 말비계형 사다리 등 활용(불가피하게 사다리 위 작업 시 이동식 사다리 안전작업지침 준수)',
+        '(해당시) 이동식사다리 안전작업지침 준수여부 확인',
+        '현장사진 : 작업가능 대상확인(경작업, 고소작업대·비계 등의 설치가 어려운 협소한 장소)',
+        'A형 사다리 사용(일자형 사다리 작업용으로 사용 금지), 2인 1조(동료작업자 사다리 보조), 보호구 착용',
+        '안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결',
         '안전고리용 로프 손상 여부 점검',
-        '작업차 버킷 연결 볼트 체결여부·조임상태 점검',
-        '작업차 버킷연결부 외관(파손·균열) 상태 확인'
+        '고소작업차 버켓 연결 볼트 체결여부, 조임상태 점검',
+        '고소작업차 버켓연결부 외관(파손, 균열) 상태'
       ]},
-      { group: '2. 전원분리', items: [
-        '개폐기 장치 개방 및 시건',
-        '인입선 보수시 검전 및 부하전류 확인 후 작업시행'
+      { group: '3. 전원측 전원분리', items: [
+        '관련 개폐장치 개방 및 시건',
+        '가압된 인입선 보수시 검전 및 부하전류 차단 후 작업시행'
       ]},
-      { group: '3. 저압보수공사/인입공사 시행', items: [
-        '전선·접지선·통신조가선·지선 등 대지에 접지된 금속물에 접촉되지 않도록 주의',
-        '감시자 배치 및 상하부 동시작업 금지',
-        '안전장구 착용'
+      { group: '4. 저압 보수공사/인입공사 시행', items: [
+        '전압선, 접지선, 통신조가선, 지선 등 대지에 접지 되어 있는 금속물에 접촉되지 않도록 주의',
+        '지상감시자 배치 및 상·하부 동시작업 금지',
+        '작업 중 안전장구 착용'
       ]},
-      { group: '4. 전원연결', items: [
-        '장치 투입전 작업자 완전 철수 확인'
+      { group: '5. 전원측 전원연결', items: [
+        '개폐장치 투입전 작업자 완전 철수 확인'
       ]},
-      { group: '5. 마무리', items: [
-        '이동시 유도자 통제하에 전진 주행 원칙 준수',
-        '운전자는 하차 후 이동경로 장애물 유무 필수 확인',
-        '모든 작업차량이 현장 철수시까지 현장상주'
+      { group: '9. 작업 마무리', items: [
+        '차량 이동시 유도자 통제하에 전진 주행 원칙 준수',
+        '후진 필요시 운전자는 하차 후 이동경로 장애물 유무 필수 확인',
+        '작업책임자는 모든 작업차량이 현장 철수시까지 현장상주'
       ]}
     ],
     'D08': [
       { group: '1. 작업준비', items: [
-        '안전점검회의(TBM) 시행',
-        '전원 참석 안전교육 및 작업내용 숙지',
-        '장구 점검(외관점검 및 절연장갑 공기압력 시험 등)',
-        '장구 착용(저압절연장갑·안전대·방염복·안전모·절연안전화·활선접근경보기·보안면 등)',
+        '작업 전 안전점검회의(TBM) 시행',
+        '작업자 전원 참석 안전교육 및 작업내용 숙지',
+        '안전장구 점검(외관점검 및 절연장갑 공기압력 시험 등)',
+        '안전장구 착용(저압절연장갑, 안전대, 방염복, 절연안전모, 절연안전화, 활선접근경보기, 보안면 등)',
+        '검전기 및 활선접근경보기 동작상태 확인',
         '작업안전 체크리스트 점검',
-        '공사안내판·교통안전 표지판·라바콘·고임목 로프 설치 및 신호수·유도자 배치',
-        '경보음, 카메라, 센서 정상동작 여부 확인',
-        '차량 안전 및 통로확보 감시자 배치',
-        '담당자(현장소장) 지정',
-        '작업 시 고소작업차량·고소작업대·발판·계단형 리프트 활용(사다리 불가피 시 안전작업지침 준수)',
-        '이동식사다리 안전작업지침 준수여부 확인',
-        '작업 대상확인(경작업)',
-        '협소한 장소 사다리(조경폼 포함) 사용 주의',
-        '보호구(저압절연장갑 등) 착용',
-        '안전대 고리는 버킷 조작부 안전띠용 로프걸이에 체결',
+        '공사안내판, 교통안전 표지판, 라바콘, 고임목, 구획 로프 설치 및 신호수, 유도자 배치',
+        '후방경보음, 카메라, 센서 정상동작 여부 확인',
+        '보행자 안전 및 통로확보 감시자 배치',
+        '안전담당자(현장소장) 지정',
+        '고소작업 시 고소작업차량, 고소작업대, 말비계형 사다리 등 활용(불가피하게 사다리 위 작업 시 이동식 사다리 안전작업지침 준수)',
+        '(해당시) 이동식사다리 안전작업지침 준수여부 확인',
+        '현장사진 : 작업가능 대상확인(경작업, 고소작업대·비계 등의 설치가 어려운 협소한 장소)',
+        'A형 사다리(조경용 포함) 사용',
+        '2인 1조, 보호구(저압절연장갑 등)착용',
+        '안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결',
         '안전고리용 로프 손상 여부 점검',
-        '작업차 버킷 연결 볼트 체결여부·조임상태 점검',
-        '작업차 버킷연결부 외관(파손·균열) 상태 확인'
+        '고소작업차 버켓 연결 볼트 체결여부, 조임상태 점검',
+        '고소작업차 버켓연결부 외관(파손, 균열) 상태'
       ]},
-      { group: '2. 누설전류/접지저항 측정', items: [
-        '접지선·통신조가선·지선 등 대지에 접지된 금속물에 접촉되지 않도록 주의',
-        '감시자 배치 및 상하부 동시작업 금지',
-        '안전장구 착용'
+      { group: '3. 전압/전류, 접지저항 측정', items: [
+        '전압선, 접지선, 통신조가선, 지선 등 대지에 접지 되어 있는 금속물에 접촉되지 않도록 주의',
+        '(해당시) 대지에 접지되어 있는 금속물 방호 조치',
+        '지상감시자 배치 및 상·하부 동시작업 금지',
+        '작업 중 안전장구 착용'
       ]},
-      { group: '3. 마무리', items: [
-        '이동시 유도자 통제하에 전진 주행 원칙 준수',
-        '운전자는 하차 후 이동경로 장애물 유무 필수 확인',
-        '모든 작업차량이 현장 철수시까지 현장상주'
+      { group: '9. 작업 마무리', items: [
+        '차량 이동시 유도자 통제하에 전진 주행 원칙 준수',
+        '후진 필요시 운전자는 하차 후 이동경로 장애물 유무 필수 확인',
+        '작업책임자는 모든 작업차량이 현장 철수시까지 현장상주'
       ]}
     ],
     'D17': [
       { group: '1. 작업준비', items: [
         '작업 전 안전점검회의(TBM) 시행',
         '작업자 전원 참석 안전교육 및 작업내용 숙지',
-        '안전장구 착용(안전대·방염복·안전모·안전화·추락갑(베임방지장갑)·활선접근경보기 등)',
+        '안전장구 착용(안전대, 방염복, 안전모, 안전화, 가죽장갑(베임방지장갑), 활선접근경보기 등)',
+        '검전기 및 활선접근경보기 동작상태 확인',
         '작업안전 체크리스트 점검',
-        '공사안내판·교통안전 표지판·라바콘·고임목·구획 로프 설치 및 신호수·유도자 배치',
-        '안전대 고리는 버킷 조작부 안전띠용 로프걸이에 체결',
+        '공사안내판, 교통안전 표지판, 라바콘, 고임목, 구획 로프 설치 및 신호수, 유도자 배치',
+        '안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결',
         '안전고리용 로프 손상 여부 점검',
-        '고소작업차 버킷 연결 볼트 체결여부·조임상태 점검',
-        '고소작업차 버킷연결부 외관(파손·균열) 상태',
+        '고소작업차 버켓 연결 볼트 체결여부, 조임상태 점검',
+        '고소작업차 버켓연결부 외관(파손, 균열) 상태',
         '작업대상 수목에 벌집 등 위험요인 유무 확인',
-        '수목 알레르기 등급별 안전조치 시행 (~6등급 투입 금지, 3등급 보호복 의무 착용)',
-        '경보음, 카메라, 센서 정상동작 여부 확인',
+        '벌독 알레르기 등급별 안전조치 시행 (4~6등급 작업투입 금지, 3등급 보호복 의무 착용)',
+        '후방경보음, 카메라, 센서 정상동작 여부 확인',
         '보행자 통로확보 및 작업구간 내 접근방지 감시자 배치',
         '중장비 아웃트리거 적정설치 및 작업 반경내 접근방지 유도자 배치'
       ]},
-      { group: '2. 충전부 방호', items: [
-        '접촉우려가 있거나, 접근한계거리 내에서 작업하는 경우 충전부 방호·방호구 사용'
+      { group: '3. 충전부 방호', items: [
+        '접촉우려가 있거나, 접근한계거리 내에서 작업하는 경우 충전부 방호, 방호구 사용'
       ]},
-      { group: '3. 로프에 매달기', items: [
-        '전지대상 나무 또는 가지 로프에 매달기 — 낙하·비래 방지'
+      { group: '4. 로프에 매달기', items: [
+        '전지대상 나무 또는 가지 로프에 매달기 - 낙하, 비래 방지'
       ]},
-      { group: '4. 수목 및 가지치기', items: [
-        '절연성능의 전기(엔진)톱 사용, 이동시 엔진정지',
+      { group: '5. 수목 및 가지치기', items: [
+        '절연성능의 연장형 유압식 톱, 충전식 절연 전동가위 사용, 이동시 동정지',
         '나무위 작업자 신체 지지의 적정성여부',
-        '협소한 장소 및 안전대 착용 등',
+        '신체지지 장소 및 안전대 착용 등',
         '절단작업 중인 나무밑의 작업원 대피',
-        '기기(엔진)톱 사용시 장갑 및 보안경 착용',
+        '유압식 톱 및 전동가위 사용시 장갑 및 보안경 착용',
         '작업 중 절연작업차 사용, 안전장구 착용'
       ]}
     ],
@@ -1987,139 +1976,140 @@
       { group: '1. 작업준비', items: [
         '작업 전 안전점검회의(TBM) 시행',
         '작업자 전원 참석 안전교육 및 작업내용 숙지',
-        '안전장구 착용(안전대·방염복·안전모·안전화·활선접근경보기·고무소매장갑 등)',
-        '접근한계거리(90cm) 내 작업 시 절연고무장갑·고무보호대 착용',
-        '절연스틱 작업 시 완전 절연된 경우 연장갑 착용 생략 가능',
+        '안전장구 착용(안전대, 방염복, 안전모, 안전화, 활선접근경보기, 고무소매·장갑 등)',
+        '검전기 및 활선접근경보기 동작상태 확인',
+        '충전부 접근한계거리(90cm) 내에서 작업하는 경우 반드시 절연고무장갑, 고무소매를 착용할 것. 단, 절연스틱으로 작업하는 경우 충전부가 다른 전위를 갖는 도전체 또는 근로자와 완전히 절연된 경우는 절연장갑 착용 생략 가능',
         '작업안전 체크리스트 점검',
-        '공사안내판·교통안전 표지판·라바콘·고임목·구획 로프 설치 및 신호수·유도자 배치',
-        '안전대 고리는 버킷 조작부 안전띠용 로프걸이에 체결',
+        '공사안내판, 교통안전 표지판, 라바콘, 고임목, 구획 로프 설치 및 신호수, 유도자 배치',
+        '안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결',
         '안전고리용 로프 손상 여부 점검',
-        '고소작업차 버킷 연결 볼트 체결여부·조임상태 점검',
-        '고소작업차 버킷연결부 외관(파손·균열) 상태',
-        '경보음, 카메라, 센서 정상동작 여부 확인',
-        '담당자(현장소장) 지정',
-        '준작업절차서 휴대 및 이상유무 확인',
-        '전원(고객발전기) 연계선로 계통분리',
-        '보행통로 확보 및 안내자 배치',
-        '차량 및 중장비 수평유지 및 접지시행'
+        '고소작업차 버켓 연결 볼트 체결여부, 조임상태 점검',
+        '고소작업차 버켓연결부 외관(파손, 균열) 상태',
+        '후방경보음, 카메라, 센서 정상동작 여부 확인',
+        '안전담당자(현장소장) 지정',
+        '표준작업절차서 휴대 및 이상유무 확인',
+        '분산형 전원(고객발전기) 연계선로 계통분리',
+        '작업구간 통제(보행통로 확보 및 안내자 배치)',
+        '활선차량 및 중장비 수평유지 및 접지시행'
       ]},
-      { group: '2. 전선센터 통보', items: [
-        '보호기기 자동재투입 동작기능 정지'
+      { group: '2. 배전센터 통보', items: [
+        '변전소, 보호기기 자동재투입 동작기능 정지'
       ]},
       { group: '3. 충전부 방호작업', items: [
-        '충전선 방호 - 충전부 인체 접촉 위험 또는 접근한계거리(90cm) 내 작업 시 시트형·커버형 방호구 사용',
-        '감시자 배치 및 상하부 동시작업 금지'
+        '중성선 방호, 특고압 충전부와 충전부·인체·접지부가 접촉될 위험이 있는 경우 또는 접근한계거리(90cm) 내에서 작업하는 경우 충전부 방호, 시트형 방호구, 커버형 방호구 사용',
+        '지상 감시자 배치 및 상·하부 동시작업 금지'
       ]},
-      { group: '4. 작업 (해당공종)', items: [
-        '전선 절단시 그랩스틱 및 로터스틱 사용',
-        '전선 절단시 임시절연 단말캡 및 전선압축시 스리브 부착',
-        '감시자 배치 및 절연스틱 사용',
+      { group: '4. 본 작업 - 해당공종', items: [
+        '점퍼선 절단시 그랩스틱 및 로터스틱 사용',
+        '점퍼선 절단시 임시절연 단말캡 및 전선압축시 스리브 부착',
+        '지상감시자 배치 및 절연스틱 사용',
         '기타 간접활선 공구 활용여부 확인 등'
       ]},
-      { group: '5. 마무리', items: [
-        '이동시 유도자 통제하에 전진 주행 원칙 준수',
-        '운전자는 하차 후 이동경로 장애물 유무 필수 확인',
-        '모든 작업차량이 현장 철수시까지 현장상주'
+      { group: '7. 작업 마무리', items: [
+        '차량 이동시 유도자 통제하에 전진 주행 원칙 준수',
+        '후진 필요시 운전자는 하차 후 이동경로 장애물 유무 필수 확인',
+        '작업책임자는 모든 작업차량이 현장 철수시까지 현장상주'
       ]}
     ],
     'D29': [
       { group: '1. 작업준비', items: [
         '작업 전 안전점검회의(TBM) 시행',
         '작업자 전원 참석 안전교육 및 작업내용 숙지',
-        '안전장구 착용(안전대·방염복·안전모·안전화·활선접근경보기·고무소매장갑 등)',
+        '안전장구 착용(안전대, 방염복, 안전모, 안전화, 활선접근경보기, 고무소매·장갑 등)',
+        '검전기 및 활선접근경보기 동작상태 확인',
         '작업안전 체크리스트 점검',
-        '공사안내판·교통안전 표지판·라바콘·고임목·구획 로프 설치 및 신호수·유도자 배치',
-        '안전대 고리는 버킷 조작부 안전띠용 로프걸이에 체결',
+        '공사안내판, 교통안전 표지판, 라바콘, 고임목, 구획 로프 설치 및 신호수, 유도자 배치',
+        '안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결',
         '안전고리용 로프 손상 여부 점검',
-        '고소작업차 버킷 연결 볼트 체결여부·조임상태 점검',
-        '고소작업차 버킷연결부 외관(파손·균열) 상태',
-        '보행통로 확보 및 안내자 배치',
-        '차량 및 중장비 수평유지 및 접지시행'
+        '고소작업차 버켓 연결 볼트 체결여부, 조임상태 점검',
+        '고소작업차 버켓연결부 외관(파손, 균열) 상태',
+        '작업구간 통제(보행통로 확보 및 안내자 배치)',
+        '활선차량 및 중장비 수평유지 및 접지시행'
       ]},
-      { group: '2. 전선센터 통보', items: [
-        '보호기기 자동재투입 동작기능 정지'
+      { group: '2. 배전센터 통보', items: [
+        '변전소, 보호기기 자동재투입 동작기능 정지'
       ]},
-      { group: '3. 작업 (방호관 설치)', items: [
-        '감시자 배치 및 절연스틱 사용'
+      { group: '4~7. 본 작업', items: [
+        '지상감시자 배치 및 절연스틱 사용'
       ]},
-      { group: '4. 마무리', items: [
-        '이동시 유도자 통제하에 전진 주행 원칙 준수',
-        '운전자는 하차 후 이동경로 장애물 유무 필수 확인',
-        '모든 작업차량이 현장 철수시까지 현장상주'
+      { group: '9. 작업 마무리', items: [
+        '차량 이동시 유도자 통제하에 전진 주행 원칙 준수',
+        '후진 필요시 운전자는 하차 후 이동경로 장애물 유무 필수 확인',
+        '작업책임자는 모든 작업차량이 현장 철수시까지 현장상주'
       ]}
     ],
     'D32': [
-      { group: '1. 작업준비', items: [
+      { group: '2. 작업준비', items: [
         '작업 전 안전점검회의(TBM) 시행',
-        '전원 참석 안전교육 및 작업내용 숙지',
-        '안전장구 착용(안전대·방염복·안전모·안전화·활선접근경보기·보안면 등)',
-        '작업안전 체크리스트 점검',
-        '검전트럭·고임목·받침목·차량접지 확인',
-        '공사안내판·교통안전 표지판·라바콘 설치 및 유도자 배치',
-        '안전대 고리는 버킷 조작부 안전띠용 로프걸이에 체결',
-        '고소작업차 버킷 연결 볼트 체결여부·조임상태 점검',
-        '고소작업차 버킷연결부 외관(파손·균열) 상태',
-        '경보음, 카메라, 센서 정상동작 여부 확인',
-        '담당자(현장소장) 및 점검 확인자 지정',
-        '차량 안전 및 통로확보, 감시자 배치',
-        '전원(고객발전기) 연계선로 계통분리',
-        '부수전설비 개방(차단)여부 사전 확인',
-        '감시자 배치 및 동시 작업 금지',
-        '연락책임자(전기안전관리자) 확보',
-        '전기안전관리자 현장상주 확인'
+        '작업자 전원 참석 안전교육 및 작업내용 숙지',
+        '안전장구 착용(안전대, 방염복, 안전모, 안전화, 활선접근경보기, 보안면 등 안전장구 등)',
+        '검전기 및 활선접근경보기 동작상태 확인',
+        '공정별 작업안전 체크리스트 점검',
+        '버켓트럭, 고임목, 받침목, 차량접지 확인',
+        '작업안내판, 교통안전 표지판, 라바콘, 구획 로프 설치 및 신호수, 유도자 배치',
+        '안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결',
+        '안전고리용 로프 손상 여부 점검',
+        '고소작업차 버켓 연결 볼트 체결여부, 조임상태 점검',
+        '고소작업차 버켓연결부 외관(파손, 균열) 상태',
+        '후방경보음, 카메라, 센서 정상동작 여부 확인',
+        '안전담당자(현장소장) 및 검전, 접지 확인자 지정',
+        '보행자 안전 및 통로확보 감시자 배치',
+        '분산형 전원(고객발전기) 연계선로 계통분리 고객수전설비 개방(차단)여부 사전 확인',
+        '지상 감시자 배치 및 동시 작업 금지',
+        '송·휴전 연락책임자(전기안전관리자), 비상연락자 및 긴급시 연락 전화번호 확보',
+        '송·휴전 전기안전관리책임자 현장상주확인'
       ]},
-      { group: '2. 개폐기 투개방', items: [
+      { group: '5.7 개폐기 투개방', items: [
         '개폐기 투입 전 작업자 완전철수 확인',
-        '개폐기 조작은 반드시 정해진 운전원 조작',
-        '투입 전 고객구내 전원분리 확인(고객차단기 개방)'
+        '차단기 조작은 반드시 정해진 운전원 조작',
+        '전원투입 전 고객구내 전원분리 확인(고객차단기개방)'
       ]},
-      { group: '3. 접지 시행', items: [
-        '해당 구간에 검전 및 접지 시행'
+      { group: '6. 검전, 접지 시행', items: [
+        '작업 구간내 검전 및 접지 시행'
       ]},
-      { group: '4. 센터 완료통보', items: [
-        '개폐기 투입 전 작업자 완전철수 재확인',
-        '전기안전관리자 작업결과 확인'
+      { group: '8. 배전센터 완료통보', items: [
+        '개폐기 투입 전 작업자 완전철수 확인',
+        '송·휴전 전기안전관리책임자 작업결과 확인'
       ]},
-      { group: '5. 마무리', items: [
-        '이동시 유도자 통제하에 전진 주행 원칙 준수',
-        '운전자는 하차 후 이동경로 장애물 유무 필수 확인',
-        '모든 작업차량이 현장 철수시까지 현장상주'
+      { group: '12. 작업 마무리', items: [
+        '차량 이동시 유도자 통제하에 전진 주행 원칙 준수',
+        '후진 필요시 운전자는 하차 후 이동경로 장애물 유무 필수 확인',
+        '작업책임자는 모든 작업차량이 현장 철수시까지 현장상주'
       ]}
     ],
     'D35': [
       { group: '1. 작업준비', items: [
-        '안전점검회의(TBM) 시행',
-        '전원 참석 안전교육 및 작업내용 숙지',
-        '안전장구 착용(안전모·절연고무장갑·안전화·보안면 등)',
-        '운전원 취자격 확인 등',
+        '작업 전 안전점검회의(TBM) 시행',
+        '작업자 전원 참석 안전교육 및 작업내용 숙지',
+        '안전장구 착용(안전모, 절연고무장갑, 안전화, 보안면 등)',
+        '검전기 및 활선접근경보기 동작상태 확인',
+        '순시원 유자격 확인 등',
         '작업안전 체크리스트 점검',
-        '경보음, 카메라, 센서 정상동작 여부 확인'
+        '후방경보음, 카메라, 센서 정상동작 여부 확인'
       ]},
-      { group: '2. 교통통제', items: [
-        '교통안전 표지판·라바콘·구획 로프 설치 및 유도자 배치',
-        '요원 배치 및 작업구간 내 접근방지 조치'
+      { group: '2. 안전시설물 설치', items: [
+        '공사안내판, 라바콘, 구획 로프 등 설치, 교통안전요원, 유도자 배치',
+        '교통안전요원 배치',
+        '보행자 통로 확보 및 작업구간 내 접근방지 조치'
       ]},
-      { group: '3. 철거작업', items: [
-        '고소트럭 탑승 철거작업',
-        '안전대 고리는 버킷 조작부 안전띠용 로프걸이에 체결',
-        '로프 손상 여부 점검',
-        '고소 버킷 연결 볼트 체결여부·조임상태 점검',
-        '버킷연결부 외관(파손·균열) 상태',
-        '경보음·고리형 고임목 등 적정 설치',
-        '철거작업 시 승인권자 승인 기준 준수'
+      { group: '3.2 조류둥지 철거 시행', items: [
+        '절연버켓트럭 탑승 철거작업',
+        '안전대 고리는 버켓 조작부 안전띠용 로프걸이에 체결',
+        '안전고리용 로프 손상 여부 점검',
+        '고소작업차 버켓 연결 볼트 체결여부, 조임상태 점검',
+        '고소작업차 버켓연결부 외관(파손, 균열) 상태',
+        '경사각 확인, 고리형 고임목 등 적정 설치',
+        '전주 인력오름 철거작업 시 승인권자 승인 등 기준 준수 확인 (전주 인력오름 철거는 승인권자 승인 후 작업 시행)',
+        '안전모, 절연고무장갑, 안전화, 보안면, 안전로프 등의 안전장구 착용'
       ]},
-      { group: '4. 철거', items: [
-        '승인권자 승인 후 작업 시행',
-        '절연고무장갑·안전화·보안면 등 안전장구 착용'
+      { group: '3.4 공사현장 모니터링 전송', items: [
+        '철거 전, 철거 중, 철거 후 사진 전송'
       ]},
-      { group: '5. 마무리 및 현장정리', items: [
-        '철거 나뭇가지·잡사 등 정리',
-        '이동시 유도자 통제하에 전진 주행 원칙 준수',
-        '운전자는 하차 후 이동경로 장애물 유무 확인',
-        '모든 작업차량이 현장 철수시까지 현장상주'
-      ]},
-      { group: '6. 모니터링 전송', items: [
-        '철거 중·후 사진 전송'
+      { group: '4. 작업마무리 및 현장정리', items: [
+        '바닥에 떨어진 나뭇가지, 철사 등 정리',
+        '차량 이동시 유도자 통제하에 전진 주행 원칙 준수',
+        '후진 필요시 운전자는 하차 후 이동경로 장애물 유무 필수 확인',
+        '작업책임자는 모든 작업차량이 현장 철수시까지 현장상주'
       ]}
     ]
   };
@@ -2163,7 +2153,10 @@ const sketchImages = {
         c.width  = Math.round(img.naturalWidth  * scale);
         c.height = Math.round(img.naturalHeight * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        try { resolve(c.toDataURL('image/jpeg', 0.85)); } catch(e) { resolve(null); }
+        let out = null;
+        try { out = c.toDataURL('image/jpeg', 0.85); } catch(e) {}
+        releaseCanvas(c);
+        resolve(out);
       };
       img.onerror = function() { resolve(null); };
       img.src = dataUrl;
@@ -2238,6 +2231,7 @@ const sketchImages = {
     try { sessionSigs = JSON.parse(localStorage.getItem('tbm_sigs') || '{}'); } catch(e) { sessionSigs = {}; }
     const supervisor = confirmWorkers.find(w => w.role === '작업지휘자');
     if (supervisor && supervisor.name) delete sessionSigs[supervisor.name];
+    try { localStorage.setItem('tbm_sigs', JSON.stringify(sessionSigs)); } catch(e) {}
     // ── 위험성평가 ──
     riskOrder     = [];
     selectedRisks = [];
@@ -2251,6 +2245,7 @@ const sketchImages = {
     const riskFirstEl = document.getElementById('risk-first');
     if (riskFirstEl) riskFirstEl.textContent = '';
 
+    clChecks = { code: null, done: [], na: [] };
     // ── 스케치·아웃트리거 ──
     selectedSketchIdx = -1;
     freeSyms  = { circles: [], star: null, tri: null };
@@ -2341,11 +2336,16 @@ const sketchImages = {
   }
 
   function goFromChecklist() {
-    const total   = document.querySelectorAll('#cl-list .risk-item').length;
-    const checked = document.querySelectorAll('#cl-list .risk-item.checked').length;
-    if (total > 0 && checked < total) {
-      showToast(`⚠️ 체크리스트를 모두 확인해주세요 (${checked}/${total})`);
+    const left = Array.from(document.querySelectorAll('#cl-list .risk-item:not(.checked):not(.na)'));
+    if (clChecks.done.length === 0) {
+      showToast('⚠️ 체크리스트를 확인해주세요');
       return;
+    }
+    if (left.length) {
+      const names = left.map(e => '- ' + e.querySelector('.risk-text').textContent).join('\n');
+      if (!confirm(`아직 안 고른 ${left.length}개를 "해당없음"으로 표시하고 진행할까요?\n\n${names}`)) return;
+      left.forEach(e => setCL(e, 'na'));
+      syncCLChecks();
     }
     go('s-sketch');
   }
@@ -2411,6 +2411,7 @@ const sketchImages = {
     confirmWorkers        = [{ name: '', role: '작업지휘자' }];
     riskOrder             = [];
     selectedRisks              = [];
+    clChecks              = { code: null, done: [], na: [] };
     selectedSketchIdx     = -1;
     freeSyms              = { circles: [], star: null, tri: null };
     freeTool              = null;
@@ -2834,28 +2835,35 @@ const sketchImages = {
     const file = input.files && input.files[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const dataUrl = e.target.result;
-      window._capturedImageDataUrl = dataUrl;
-      window._capturedImageSmall   = null;
-      shrinkImageDataUrl(dataUrl, 1400).then(function(small) {
-        if (window._capturedImageDataUrl === dataUrl) window._capturedImageSmall = small;
-      });
+    // 원본을 dataURL 문자열로 들고 있으면 수 MB가 메모리에 남아 안드로이드가 앱을 더 자주
+    // 종료한다 → 파일 URL로 잠깐 쓰고, 축소본(긴 변 1400px)이 나오면 그것만 남긴다.
+    const fileUrl = URL.createObjectURL(file);
+    window._capturedImageDataUrl = fileUrl;
+    window._capturedImageSmall   = null;
+    showUploadPreview(fileUrl);
 
-      // 미리보기 표시
-      const previewImg  = document.getElementById('upload-preview-img');
-      const previewWrap = document.getElementById('upload-preview-wrap');
-      const btnAnalyze  = document.getElementById('btn-start-analyze');
+    shrinkImageDataUrl(fileUrl, 1400).then(function(small) {
+      if (window._capturedImageDataUrl !== fileUrl) { URL.revokeObjectURL(fileUrl); return; }
+      if (!small) return;  // 축소 실패 시 원본 URL 유지
+      window._capturedImageDataUrl = small;
+      window._capturedImageSmall   = small;
+      const previewImg = document.getElementById('upload-preview-img');
+      if (previewImg) previewImg.src = small;
+      URL.revokeObjectURL(fileUrl);
+      // 작성 중 작업 복구용
+      try { localStorage.setItem(DRAFT_IMG_KEY, small); } catch(e) {}
+    });
+  }
 
-      if (previewImg)  previewImg.src = dataUrl;
-      if (previewWrap) previewWrap.style.display = 'flex';
-      if (btnAnalyze)  btnAnalyze.style.display  = 'block';
-      // 버튼 영역 숨기기
-      const btnWrap = document.getElementById('upload-btn-wrap');
-      if (btnWrap) btnWrap.style.display = 'none';
-    };
-    reader.readAsDataURL(file);
+  function showUploadPreview(src) {
+    const previewImg  = document.getElementById('upload-preview-img');
+    const previewWrap = document.getElementById('upload-preview-wrap');
+    const btnAnalyze  = document.getElementById('btn-start-analyze');
+    const btnWrap     = document.getElementById('upload-btn-wrap');
+    if (previewImg)  previewImg.src = src;
+    if (previewWrap) previewWrap.style.display = 'flex';
+    if (btnAnalyze)  btnAnalyze.style.display  = 'block';
+    if (btnWrap)     btnWrap.style.display     = 'none';
   }
 
 
@@ -2928,6 +2936,8 @@ const sketchImages = {
   });
 
   function go(id) {
+    // 작성 중 화면에서 메인으로 나가면 지우지 않고 저장해 '이어서 하기'로 남긴다
+    if (id === 's-main') saveDraft();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(id);
     target.classList.add('active');
@@ -2994,6 +3004,7 @@ const sketchImages = {
       resetSession();
       window._capturedImageDataUrl = null;
       window._capturedImageSmall   = null;
+      try { localStorage.removeItem(DRAFT_IMG_KEY); } catch(e) {}
       // 파일 입력·미리보기 초기화
       const camInput = document.getElementById('photo-input-camera');
       const galInput = document.getElementById('photo-input-gallery');
@@ -3138,25 +3149,62 @@ const sketchImages = {
     }
     if (id === 's-preview') {
       renderPreview();
+      prepareCombinedDoc();
     }
+
+    if (id === 's-done') {
+      clearDraft();  // 서류 저장까지 끝난 작업만 지운다
+      renderDraftCard();
+    } else if (id === 's-main') {
+      renderDraftCard();
+    } else {
+      saveDraft();
+    }
+    if (id !== 's-main') ensureBackGuard();
   }
 
-  function checkAllCL() {
-    const items = document.querySelectorAll('#cl-list .risk-item');
-    items.forEach(item => {
-      item.classList.add('checked');
-      item.querySelector('.risk-check').textContent = '✓';
+  // 체크 상태: 화면을 오가거나 앱이 재시작돼도 유지. 공종이 바뀌면 새로 시작
+  // done = 확인, na = 해당없음 (양식 줄 순서 번호)
+  let clChecks = { code: null, done: [], na: [] };
+
+  // state: 'ok' 확인 / 'na' 해당없음 / '' 아직 안 고름
+  function setCL(el, state) {
+    el.classList.toggle('checked', state === 'ok');
+    el.classList.toggle('na', state === 'na');
+    el.querySelector('.cl-ok i').textContent = state === 'ok' ? '✓' : '';
+    el.querySelector('.cl-na i').textContent = state === 'na' ? '✓' : '';
+  }
+
+  function updateCLCount() {
+    const n = sel => document.querySelectorAll('#cl-list .risk-item' + sel).length;
+    const left = n('') - n('.checked') - n('.na');
+    document.getElementById('cl-count').textContent = `확인 ${n('.checked')} · 해당없음 ${n('.na')}`;
+    document.getElementById('cl-left').textContent  = left ? `${left}개 남음` : '모두 골랐어요';
+  }
+
+  function syncCLChecks() {
+    const done = [], na = [];
+    document.querySelectorAll('#cl-list .risk-item').forEach((el, i) => {
+      if (el.classList.contains('checked')) done.push(i);
+      else if (el.classList.contains('na')) na.push(i);
     });
-    document.getElementById('cl-count').textContent = `${items.length} / ${items.length}`;
+    clChecks = { code: selectedGong.code, done: done, na: na };
+    updateCLCount();
+    saveDraft();
   }
 
-  function toggleCL(el) {
-    el.classList.toggle('checked');
-    const check = el.querySelector('.risk-check');
-    check.textContent = el.classList.contains('checked') ? '✓' : '';
-    const total = document.querySelectorAll('#cl-list .risk-item').length;
-    const done  = document.querySelectorAll('#cl-list .risk-item.checked').length;
-    document.getElementById('cl-count').textContent = `${done} / ${total}`;
+  // 해당없음으로 고른 것은 그대로 두고 나머지만 확인
+  function checkAllCL() {
+    document.querySelectorAll('#cl-list .risk-item:not(.na)').forEach(el => setCL(el, 'ok'));
+    syncCLChecks();
+  }
+
+  // 같은 버튼을 다시 누르면 취소
+  function pickCL(btn, state) {
+    const el  = btn.closest('.risk-item');
+    const now = el.classList.contains('checked') ? 'ok' : el.classList.contains('na') ? 'na' : '';
+    setCL(el, now === state ? '' : state);
+    syncCLChecks();
   }
 
   // ← data.js 참조
@@ -3187,23 +3235,24 @@ const sketchImages = {
     const data = checklistData[code];
     if (!data) {
       listEl.innerHTML = '<div style="padding:16px;color:#999;font-size:14px;">해당 공종의 체크리스트 데이터가 없습니다.</div>';
-      const countEl = document.getElementById('cl-count');
-      if (countEl) countEl.textContent = '0 / 0';
+      updateCLCount();
       return;  // innerHTML 교체로 이전 checked 상태 자동 소멸
     }
 
     let inner = '';
     data.forEach(sec => {
-      inner += `<div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;margin:14px 0 8px;">${sec.group}</div>`;
+      inner += `<div class="cl-head"><span>${sec.group}</span><span>확인</span><span>해당없음</span></div>`;
       sec.items.forEach(item => {
-        inner += `<div class="risk-item" onclick="toggleCL(this)"><div class="risk-check"></div><div class="risk-text" style="font-size:14px;">${item}</div></div>`;
+        inner += `<div class="risk-item"><div class="risk-text">${item}</div><button type="button" class="cl-ok" aria-label="확인" onclick="pickCL(this, 'ok')"><i></i></button><button type="button" class="cl-na" aria-label="해당없음" onclick="pickCL(this, 'na')"><i></i></button></div>`;
       });
     });
     listEl.innerHTML = inner;
 
-    const all = listEl.querySelectorAll('.risk-item').length;
-    const countEl = document.getElementById('cl-count');
-    if (countEl) countEl.textContent = '0 / ' + all;
+    const items = listEl.querySelectorAll('.risk-item');
+    if (clChecks.code !== code) clChecks = { code: code, done: [], na: [] };
+    clChecks.done.forEach(i => { if (items[i]) setCL(items[i], 'ok'); });
+    clChecks.na.forEach(i => { if (items[i]) setCL(items[i], 'na'); });
+    updateCLCount();
   }
 
   let riskOrder = [];
@@ -3485,6 +3534,7 @@ const sketchImages = {
 
       // 기타 스케치 데이터 보관 (최종 작업계획도 합성용)
       window._c6DataURL = c.toDataURL('image/png');
+      releaseCanvas(c);
       window._c6CanvasW = vw;
       window._c6CanvasH = vh;
 
@@ -3541,6 +3591,14 @@ const sketchImages = {
   };
 
   // ── TBM 회의록 좌표 (200dpi, 1653×2337px 기준) ──
+  // 회의록 위험성평가 4줄 (200dpi): 줄 위치와 「완료」 네모의 아랫변
+  const tbmRiskRows = [
+    { top: 912,  h: 77, box: 948 },
+    { top: 989,  h: 77, box: 1026 },
+    { top: 1066, h: 78, box: 1103 },
+    { top: 1144, h: 77, box: 1181 },
+  ];
+
   const tbmCoords = {
     // ── OCR 값
     date_time:      { x:388,  y:338,  fontSize:34 },  // 일시
@@ -3556,15 +3614,6 @@ const sketchImages = {
     worker3_role:   { x:590,  y:588,  fontSize:34 },  // 작업자3 역할
     worker4_name:   { x:388,  y:634,  fontSize:34 },  // 작업자4 성명
     worker4_role:   { x:588,  y:634,  fontSize:34 },  // 작업자4 역할
-    // ── 위험성평가 (4행)
-    risk1_hazard:   { x:386,  y:966,  fontSize:34 },  // 위험요인1
-    risk1_action:   { x:716,  y:964,  fontSize:34 },  // 감소대책1
-    risk2_hazard:   { x:390,  y:1036, fontSize:34 },  // 위험요인2
-    risk2_action:   { x:716,  y:1036, fontSize:34 },  // 감소대책2
-    risk3_hazard:   { x:390,  y:1112, fontSize:34 },  // 위험요인3
-    risk3_action:   { x:716,  y:1112, fontSize:34 },  // 감소대책3
-    risk4_hazard:   { x:394,  y:1192, fontSize:34 },  // 위험요인4
-    risk4_action:   { x:718,  y:1192, fontSize:34 },  // 감소대책4
     // ── 일일중점관리
     daily_감전:     { x:388,  y:1234 },               // 일일중점-감전
     daily_떨어짐:   { x:534,  y:1234 },               // 일일중점-떨어짐
@@ -3572,7 +3621,7 @@ const sketchImages = {
     daily_장비깔림: { x:852,  y:1238 },               // 일일중점-장비깔림
     daily_질식:     { x:1048, y:1238 },               // 일일중점-질식
     daily_기타:     { x:1187, y:1251 },               // 일일중점-기타 체크박스
-    daily_기타_text:{ x:1291, y:1258, fontSize:28 },  // 기타 괄호 안 텍스트
+    daily_기타_text:{ x:1291, y:1258, fontSize:28, maxW:160 },  // 기타 괄호 안 텍스트
     // ── 일일중점관리 텍스트 (위험요인 / 감소대책)
     daily_text_hazard: { x:388, y:1322, fontSize:30 }, // 1순위 위험요인 텍스트
     daily_text_action: { x:388, y:1390, fontSize:30 }, // 1순위 감소대책 텍스트
@@ -3616,95 +3665,71 @@ const sketchImages = {
   const WIHAE_PAGE = { W:1653, H:2339, OX:118, OY:336 };
 
   // ── 체크리스트 좌표 (200dpi, 1653×2339px 기준) — 공종별 ──
-  const clCoords = {
-    // 공종1 (p1)
-    p1: {
-      cl_시공사:     { x:428,  y:246,  fontSize:40 },
-      cl_공사명:     { x:1036, y:248,  fontSize:40 },
-      cl_일시:       { x:356,  y:2138, fontSize:40 },
-      cl_확인자:     { x:1088, y:2136, fontSize:40 },
-      cl_확인자서명: { x:1238, y:2050, w:320, h:140 },
+  const clForms = {
+    D07: {
+      base: () => (typeof clFormD07!=='undefined' ? clFormD07 : null),
+      rows: { ok:1460, na:1532, y:[630, 663, 697, 730, 797, 824, 858, 924, 958, 991, 1024, 1124, 1158, 1258, 1291, 1324, 1358, 1391, 1468, 1501, 1603, 1670, 1703, 1772, 1838, 1869, 1930] },
+      cl_시공사: { x:408, y:223, fontSize:34, maxW:294 },
+      cl_공사명: { x:989, y:223, fontSize:34, maxW:571 },
+      cl_일시: { x:290, y:2302, fontSize:34, clear:[268, 2273, 390, 31] },
+      cl_확인자: { x:1064, y:2302, fontSize:34 },
+      cl_확인자서명: { x:1304, y:2261, w:128, h:56 },
     },
-    // 공종2 (p2)
-    p2: {
-      cl_시공사:     { x:504,  y:254,  fontSize:40 },
-      cl_공사명:     { x:872,  y:258,  fontSize:40 },
-      cl_일시:       { x:354,  y:2156, fontSize:40 },
-      cl_확인자:     { x:1072, y:2160, fontSize:40 },
-      cl_확인자서명: { x:1236, y:2070, w:320, h:140 },
+    D08: {
+      base: () => (typeof clFormD08!=='undefined' ? clFormD08 : null),
+      rows: { ok:1460, na:1532, y:[710, 741, 772, 802, 863, 891, 922, 983, 1013, 1044, 1074, 1166, 1197, 1258, 1288, 1319, 1349, 1380, 1410, 1496, 1558, 1588, 1619, 1735, 1766, 1827] },
+      cl_시공사: { x:408, y:252, fontSize:34, maxW:255 },
+      cl_공사명: { x:973, y:252, fontSize:34, maxW:587 },
+      cl_일시: { x:290, y:2292, fontSize:34, clear:[268, 2264, 390, 31] },
+      cl_확인자: { x:1064, y:2292, fontSize:34 },
+      cl_확인자서명: { x:1304, y:2251, w:128, h:56 },
     },
-    // 공종3 (p3)
-    p3: {
-      cl_시공사:     { x:518,  y:280,  fontSize:40 },
-      cl_공사명:     { x:960,  y:280,  fontSize:40 },
-      cl_일시:       { x:362,  y:2142, fontSize:40 },
-      cl_확인자:     { x:1084, y:2144, fontSize:40 },
-      cl_확인자서명: { x:1256, y:2058, w:320, h:140 },
+    D17: {
+      base: () => (typeof clFormD17!=='undefined' ? clFormD17 : null),
+      rows: { ok:1460, na:1532, y:[642, 670, 697, 753, 797, 825, 881, 908, 936, 964, 992, 1020, 1075, 1103, 1158, 1265, 1387, 1536, 1564, 1592, 1620, 1647, 1675] },
+      cl_시공사: { x:408, y:223, fontSize:34, maxW:318 },
+      cl_공사명: { x:1044, y:223, fontSize:34, maxW:516 },
+      cl_일시: { x:290, y:2256, fontSize:34, clear:[268, 2228, 390, 31] },
+      cl_확인자: { x:1064, y:2256, fontSize:34 },
+      cl_확인자서명: { x:1304, y:2215, w:129, h:56 },
     },
-    // 공종4 (p4)
-    p4: {
-      cl_시공사:     { x:430,  y:278,  fontSize:40 },
-      cl_공사명:     { x:1034, y:280,  fontSize:40 },
-      cl_일시:       { x:374,  y:2114, fontSize:40 },
-      cl_확인자:     { x:1042, y:2114, fontSize:40 },
-      cl_확인자서명: { x:1262, y:2030, w:320, h:140 },
+    D18: {
+      base: () => (typeof clFormD18!=='undefined' ? clFormD18 : null),
+      rows: { ok:1460, na:1532, y:[640, 672, 704, 768, 800, 960, 992, 1056, 1088, 1120, 1152, 1184, 1216, 1248, 1280, 1312, 1344, 1413, 1481, 1609, 1677, 1709, 1741, 1773, 1840, 1872, 1904] },
+      cl_시공사: { x:479, y:231, fontSize:34, maxW:380 },
+      cl_공사명: { x:879, y:231, fontSize:34, maxW:681 },
+      cl_일시: { x:290, y:2288, fontSize:34, clear:[268, 2260, 390, 31] },
+      cl_확인자: { x:1064, y:2288, fontSize:34 },
+      cl_확인자서명: { x:1304, y:2247, w:128, h:56 },
     },
-    // 공종5 (p5)
-    p5: {
-      cl_시공사:     { x:458,  y:270,  fontSize:40 },
-      cl_공사명:     { x:962,  y:272,  fontSize:40 },
-      cl_일시:       { x:368,  y:2146, fontSize:40 },
-      cl_확인자:     { x:1016, y:2148, fontSize:40 },
-      cl_확인자서명: { x:1206, y:2058, w:320, h:140 },
+    D29: {
+      base: () => (typeof clFormD29!=='undefined' ? clFormD29 : null),
+      rows: { ok:1459, na:1532, y:[795, 845, 895, 995, 1045, 1095, 1195, 1245, 1295, 1345, 1395, 1445, 1540, 1605, 1737, 1787, 1837] },
+      cl_시공사: { x:479, y:256, fontSize:34, maxW:380 },
+      cl_공사명: { x:879, y:256, fontSize:34, maxW:681 },
+      cl_일시: { x:290, y:2274, fontSize:34, clear:[268, 2246, 390, 31] },
+      cl_확인자: { x:1064, y:2274, fontSize:34 },
+      cl_확인자서명: { x:1300, y:2232, w:133, h:58 },
     },
-    // 공종6 (p6)
-    p6: {
-      cl_시공사:     { x:406,  y:264,  fontSize:40 },
-      cl_공사명:     { x:962,  y:264,  fontSize:40 },
-      cl_일시:       { x:382,  y:2166, fontSize:40 },
-      cl_확인자:     { x:1070, y:2166, fontSize:40 },
-      cl_확인자서명: { x:1208, y:2086, w:320, h:140 },
+    D32: {
+      base: () => (typeof clFormD32!=='undefined' ? clFormD32 : null),
+      rows: { ok:1444, na:1524, y:[651, 690, 729, 807, 846, 885, 924, 1001, 1040, 1079, 1118, 1157, 1196, 1235, 1274, 1351, 1390, 1468, 1543, 1582, 1620, 1695, 1769, 1808, 1883, 1922, 1961] },
+      cl_시공사: { x:408, y:256, fontSize:34, maxW:318 },
+      cl_공사명: { x:1044, y:256, fontSize:34, maxW:516 },
+      cl_일시: { x:306, y:2236, fontSize:34, clear:[284, 2209, 314, 28] },
+      cl_확인자: { x:1034, y:2236, fontSize:34 },
+      cl_확인자서명: { x:1280, y:2189, w:154, h:67 },
     },
-    // 공종7 (p7)
-    p7: {
-      cl_시공사:     { x:376,  y:276,  fontSize:40 },
-      cl_공사명:     { x:838,  y:274,  fontSize:40 },
-      cl_일시:       { x:342,  y:2086, fontSize:40 },
-      cl_확인자:     { x:946,  y:2084, fontSize:40 },
-      cl_확인자서명: { x:1128, y:2000, w:320, h:140 },
-    },
-    // 공종8 (p8)
-    p8: {
-      cl_시공사:     { x:416,  y:246,  fontSize:40 },
-      cl_공사명:     { x:986,  y:246,  fontSize:40 },
-      cl_일시:       { x:346,  y:2174, fontSize:40 },
-      cl_확인자:     { x:1070, y:2176, fontSize:40 },
-      cl_확인자서명: { x:1254, y:2090, w:320, h:140 },
-    },
-    // 공종9 (p9)
-    p9: {
-      cl_시공사:     { x:424,  y:270,  fontSize:40 },
-      cl_공사명:     { x:968,  y:272,  fontSize:40 },
-      cl_일시:       { x:348,  y:2166, fontSize:40 },
-      cl_확인자:     { x:1066, y:2166, fontSize:40 },
-      cl_확인자서명: { x:1258, y:2082, w:320, h:140 },
+    D35: {
+      base: () => (typeof clFormD35!=='undefined' ? clFormD35 : null),
+      rows: { ok:1428, na:1524, y:[606, 645, 684, 723, 762, 801, 839, 915, 993, 1032, 1106, 1145, 1184, 1223, 1262, 1301, 1340, 1456, 1570, 1644, 1683, 1722, 1800] },
+      cl_시공사: { x:424, y:243, fontSize:34, maxW:224 },
+      cl_공사명: { x:965, y:243, fontSize:34, maxW:595 },
+      cl_일시: { x:315, y:2302, fontSize:34, clear:[293, 2275, 355, 28] },
+      cl_확인자: { x:1084, y:2302, fontSize:34 },
+      cl_확인자서명: { x:1202, y:2258, w:144, h:63 },
     },
   };
-
-  // 공종 인덱스(0~8) → clCoords 키 매핑
-  const CL_PAGE_KEYS  = ['p1','p2','p3','p4','p5','p6','p7','p8','p9'];
-  // 공종 인덱스 → 배경 base64 변수명
-  const CL_PAGE_BASES = [
-    () => (typeof clPage1Base64!=='undefined' ? clPage1Base64 : null),
-    () => (typeof clPage2Base64!=='undefined' ? clPage2Base64 : null),
-    () => (typeof clPage3Base64!=='undefined' ? clPage3Base64 : null),
-    () => (typeof clPage4Base64!=='undefined' ? clPage4Base64 : null),
-    () => (typeof clPage5Base64!=='undefined' ? clPage5Base64 : null),
-    () => (typeof clPage6Base64!=='undefined' ? clPage6Base64 : null),
-    () => (typeof clPage7Base64!=='undefined' ? clPage7Base64 : null),
-    () => (typeof clPage8Base64!=='undefined' ? clPage8Base64 : null),
-    () => (typeof clPage9Base64!=='undefined' ? clPage9Base64 : null),
-  ];
 
   // ── 차량종류별 스펙 ──
   const VEHICLE_SPECS = {
@@ -3936,21 +3961,6 @@ const sketchImages = {
     document.getElementById('sig-modal').style.display = 'flex';
   }
 
-  // ── 공종 코드 → 체크리스트 페이지 인덱스 (0~8) ──
-  // p1~p7: 안전서류종합.pdf p2~p8 (D17~D35 순)
-  // p8~p9: 체크리스트07,08.pdf (D07 저압보수, D08 접지측정)
-  // UI 표시 순서: D07 → D08 → D17 → D18 → D29 → D32 → D35 (코드 오름차순)
-  const GONG_CODE_TO_CL_IDX = {
-    'D17': 0,  // p1
-    'D18': 1,  // p2
-    'D29': 2,  // p3
-    'D32': 3,  // p4
-    'D35': 5,  // p6
-    // p7(idx 6) — 미배정
-    'D07': 7,  // p8 (체크리스트07,08.pdf p1 — 저압보수)
-    'D08': 8,  // p9 (체크리스트07,08.pdf p2 — 접지측정)
-  };
-
   // ══════════════════════════════════════════════
   // ══════════════════════════════════════════════
   // 작업 이력 관리 (localStorage: tbm_workHistory)
@@ -4055,12 +4065,11 @@ const sketchImages = {
     const gongLabel = selectedGong.code + ' ' + selectedGong.name;
     document.getElementById('pv-cl-title').textContent = '체크리스트 ' + selectedGong.code;
     const clData = (typeof checklistData !== 'undefined' && checklistData[selectedGong.code]) || [];
-    const clItems = clData.flatMap(s => s.items).slice(0, 5);
+    const clItems = clData.flatMap(s => s.items);
     document.getElementById('pv-cl').innerHTML =
       '<div style="color:#1B8A4E;font-weight:700;margin-bottom:3px;">' + gongLabel + '</div>' +
-      (clItems.length > 0
-        ? clItems.map(i => '<div>☑ ' + i + '</div>').join('')
-        : '<div style="color:#999;">전체 ✓ 자동 체크</div>');
+      '<div>확인 ' + clChecks.done.length + ' · 해당없음 ' + clChecks.na.length + '</div>' +
+      clItems.slice(0, 5).map((t, i) => '<div>' + (clChecks.done.includes(i) ? '☑ ' : '☐ ') + t + '</div>').join('');
 
     // ── TBM 카드 ──
     const riskLines = selectedRisks.length > 0
@@ -4110,8 +4119,12 @@ const sketchImages = {
     const blob = await new Promise(resolve =>
       canvas.toBlob(resolve, 'image/jpeg', 0.92)
     );
+    releaseCanvas(canvas);
     if (!blob) throw new Error('이미지 생성 실패');
+    return downloadBlob(blob, filename);
+  }
 
+  async function downloadBlob(blob, filename) {
     const file = new File([blob], filename, { type: 'image/jpeg' });
     const canShareFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     const canDownload  = 'download' in document.createElement('a');
@@ -4127,9 +4140,11 @@ const sketchImages = {
     }
 
     // ── iOS: standalone PWA에서 <a download>가 동작하지 않음 → 공유시트가 유일한 경로
+    //    공유가 실패하면 <a download>로 넘어가 봐야 저장이 안 되면서 '완료'로 보였다 → 오류로 알림
     if (isIOSDevice() && canShareFile) {
       const r = await shareFile();
       if (r !== 'failed') return r;    // 'shared' | 'cancelled'
+      throw new Error('공유창을 열지 못했어요. 저장 버튼을 다시 눌러주세요');
     }
 
     // ── 안드로이드·데스크톱: 바로 다운로드 (갤럭시는 다운로드 폴더 → 갤러리에 바로 보임)
@@ -4155,136 +4170,159 @@ const sketchImages = {
     throw new Error('이 브라우저에서는 저장할 수 없습니다');
   }
 
+  // 합본(2×2) 생성 → JPEG Blob. 미리보기 화면에 들어올 때 미리 만들어 둔다.
+  // 아이폰은 버튼을 누른 직후 몇 초 안에만 공유창을 허락하는데, 저장을 누른 뒤에 서류
+  // 4장을 그리면 그 시간을 넘겨 공유창이 실패할 수 있었다.
+  async function buildCombinedDoc() {
+    const dateStr = (sessionData.date || '20260427').replace(/[.\-\/]/g, '');
+    const locStr  = (sessionData.location || '').replace(/\s/g,'').slice(0, 8);
+    const prefix  = locStr + '_' + dateStr;
+
+    const results = [];  // { label, filename, canvas }
+
+    // ── 1. 작업계획도 ──
+    try {
+      const c = await generateWorkplanCanvas();
+      results.push({ label:'작업계획도', filename:`작업계획도_${prefix}.jpg`, canvas:c, ok:true });
+    } catch(e) {
+      results.push({ label:'작업계획도', filename:'', canvas:null, ok:false, err:e.message });
+    }
+
+    // ── 2. TBM 회의록 ──
+    try {
+      const c = await generateTBMCanvas();
+      results.push({ label:'TBM 회의록', filename:`TBM_${prefix}.jpg`, canvas:c, ok:true });
+    } catch(e) {
+      results.push({ label:'TBM 회의록', filename:'', canvas:null, ok:false, err:e.message });
+    }
+
+    // ── 3. 체크리스트 ──
+    try {
+      const c = await generateChecklistCanvas(selectedGong.code);
+      results.push({ label:`체크리스트(${selectedGong.code})`, filename:`체크리스트_${selectedGong.code}_${prefix}.jpg`, canvas:c, ok:true });
+    } catch(e) {
+      results.push({ label:'체크리스트', filename:'', canvas:null, ok:false, err:e.message });
+    }
+
+    // ── 합본 캔버스 생성 (2×2) ──
+    const CW = 827, CH = 1169;  // 개별 캔버스 크기 (SCALE=0.5 기준)
+    const combined = document.createElement('canvas');
+    combined.width  = CW * 2;
+    combined.height = CH * 2;
+    const cctx = combined.getContext('2d');
+    cctx.fillStyle = '#ffffff';
+    cctx.fillRect(0, 0, combined.width, combined.height);
+
+    // 좌상단: 작업계획서 촬영본 (없으면 플레이스홀더)
+    if (window._capturedImageDataUrl) {
+      await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = function() {
+          // 이미지를 CW×CH 영역에 맞게 그리기 (cover 방식)
+          const iw = img.naturalWidth, ih = img.naturalHeight;
+          const scale = Math.max(CW / iw, CH / ih);
+          const dw = iw * scale, dh = ih * scale;
+          const dx = (CW - dw) / 2, dy = (CH - dh) / 2;
+          cctx.save();
+          cctx.beginPath();
+          cctx.rect(0, 0, CW, CH);
+          cctx.clip();
+          cctx.drawImage(img, dx, dy, dw, dh);
+          cctx.restore();
+          resolve();
+        };
+        img.onerror = resolve;
+        img.src = window._capturedImageDataUrl;
+      });
+    } else {
+      // 플레이스홀더 (Vision 연동 전 or 카메라 없을 때)
+      cctx.fillStyle = '#f0f4f8';
+      cctx.fillRect(0, 0, CW, CH);
+      cctx.fillStyle = '#1A6FBF';
+      cctx.font = 'bold 28px sans-serif';
+      cctx.textAlign = 'center';
+      cctx.fillText('작업계획서', CW / 2, CH / 2 - 40);
+      cctx.fillStyle = '#555';
+      cctx.font = '22px sans-serif';
+      cctx.fillText(sessionData.location || '', CW / 2, CH / 2 + 10);
+      cctx.fillText(sessionData.date || '', CW / 2, CH / 2 + 50);
+      cctx.textAlign = 'left';
+    }
+
+    // 우상단: 체크리스트
+    const clResult = results.find(r => r.label.startsWith('체크리스트'));
+    if (clResult && clResult.ok && clResult.canvas) {
+      cctx.drawImage(clResult.canvas, CW, 0, CW, CH);
+    }
+
+    // 좌하단: TBM 회의록
+    const tbmResult = results.find(r => r.label === 'TBM 회의록');
+    if (tbmResult && tbmResult.ok && tbmResult.canvas) {
+      cctx.drawImage(tbmResult.canvas, 0, CH, CW, CH);
+    }
+
+    // 우하단: 작업계획도
+    const wpResult = results.find(r => r.label === '작업계획도');
+    if (wpResult && wpResult.ok && wpResult.canvas) {
+      cctx.drawImage(wpResult.canvas, CW, CH, CW, CH);
+    }
+
+    // 경계선 (얇은 구분선)
+    cctx.strokeStyle = '#cccccc';
+    cctx.lineWidth   = 2;
+    cctx.beginPath();
+    cctx.moveTo(CW, 0); cctx.lineTo(CW, CH * 2);  // 세로 중앙선
+    cctx.moveTo(0, CH); cctx.lineTo(CW * 2, CH);  // 가로 중앙선
+    cctx.stroke();
+
+    // ── JPEG 변환 후 그림판 메모리 해제 ──
+    // 아이폰 사파리는 그림판 메모리 한도가 있어, 하루 종일 켜둔 채 여러 번 저장하면
+    // "이미지 생성 실패"가 날 수 있다 → 다 쓴 그림판은 크기를 0으로 만들어 바로 반환.
+    const blob = await new Promise(resolve => combined.toBlob(resolve, 'image/jpeg', 0.92));
+    releaseCanvas(combined);
+    results.forEach(r => { releaseCanvas(r.canvas); r.canvas = null; });
+    if (!blob) throw new Error('이미지 생성 실패');
+    return { blob, prefix, results };
+  }
+
+  function releaseCanvas(c) {
+    if (c) { c.width = 0; c.height = 0; }
+  }
+
+  let _preparedDoc = null;  // 합본 생성 Promise (미리보기 진입 시 시작)
+
+  function prepareCombinedDoc() {
+    _preparedDoc = buildCombinedDoc();
+    _preparedDoc.catch(function() {});  // 실패는 저장 버튼에서 처리
+    return _preparedDoc;
+  }
+
   async function saveAllDocs() {
     const btn = document.getElementById('btn-save-all');
     if (btn) { btn.textContent = '생성 중...'; btn.disabled = true; }
-    setSaveProgress('⏳ 준비 중...');
 
     try {
-      const dateStr = (sessionData.date || '20260427').replace(/[.\-\/]/g, '');
-      const locStr  = (sessionData.location || '').replace(/\s/g,'').slice(0, 8);
-      const prefix  = locStr + '_' + dateStr;
-
-      const results = [];  // { label, filename, canvas }
-
-      // ── 1. 작업계획도 ──
-      setSaveProgress('⏳ 작업계획도 생성 중... (1/3)');
+      if (!_preparedDoc) prepareCombinedDoc();
+      setSaveProgress('⏳ 서류 생성 중...');
+      let doc;
       try {
-        const c = await generateWorkplanCanvas();
-        results.push({ label:'작업계획도', filename:`작업계획도_${prefix}.jpg`, canvas:c, ok:true });
-      } catch(e) {
-        results.push({ label:'작업계획도', filename:'', canvas:null, ok:false, err:e.message });
+        doc = await _preparedDoc;
+      } catch (e) {
+        _preparedDoc = null;  // 다시 누르면 새로 생성
+        throw e;
       }
+      const { blob, prefix, results } = doc;
 
-      // ── 2. TBM 회의록 ──
-      setSaveProgress('⏳ TBM 회의록 생성 중... (2/3)');
-      try {
-        const c = await generateTBMCanvas();
-        results.push({ label:'TBM 회의록', filename:`TBM_${prefix}.jpg`, canvas:c, ok:true });
-      } catch(e) {
-        results.push({ label:'TBM 회의록', filename:'', canvas:null, ok:false, err:e.message });
-      }
-
-      // ── 3. 체크리스트 ──
-      setSaveProgress('⏳ 체크리스트 생성 중... (3/3)');
-      try {
-        const gongIdx = GONG_CODE_TO_CL_IDX[selectedGong.code] ?? 0;
-        const c = await generateChecklistCanvas(gongIdx);
-        results.push({ label:`체크리스트(${selectedGong.code})`, filename:`체크리스트_${selectedGong.code}_${prefix}.jpg`, canvas:c, ok:true });
-      } catch(e) {
-        results.push({ label:'체크리스트', filename:'', canvas:null, ok:false, err:e.message });
-      }
-
-      // ── 3-b. D34 체크리스트 (항상 추가) ──
-      try {
-        const d34Idx = 4;  // p5 = D34
-        const c34 = await generateChecklistCanvas(d34Idx);
-        results.push({ label:'체크리스트(D34)', filename:`체크리스트_D34_${prefix}.jpg`, canvas:c34, ok:true });
-      } catch(e) {
-        results.push({ label:'체크리스트(D34)', filename:'', canvas:null, ok:false, err:e.message });
-      }
-
-      // ── 합본 캔버스 생성 (2×2) ──
-      setSaveProgress('⏳ 합본 이미지 생성 중...');
-      const CW = 827, CH = 1169;  // 개별 캔버스 크기 (SCALE=0.5 기준)
-      const combined = document.createElement('canvas');
-      combined.width  = CW * 2;
-      combined.height = CH * 2;
-      const cctx = combined.getContext('2d');
-      cctx.fillStyle = '#ffffff';
-      cctx.fillRect(0, 0, combined.width, combined.height);
-
-      // 좌상단: 작업계획서 촬영본 (없으면 플레이스홀더)
-      if (window._capturedImageDataUrl) {
-        await new Promise((resolve) => {
-          const img = new Image();
-          img.onload = function() {
-            // 이미지를 CW×CH 영역에 맞게 그리기 (cover 방식)
-            const iw = img.naturalWidth, ih = img.naturalHeight;
-            const scale = Math.max(CW / iw, CH / ih);
-            const dw = iw * scale, dh = ih * scale;
-            const dx = (CW - dw) / 2, dy = (CH - dh) / 2;
-            cctx.save();
-            cctx.beginPath();
-            cctx.rect(0, 0, CW, CH);
-            cctx.clip();
-            cctx.drawImage(img, dx, dy, dw, dh);
-            cctx.restore();
-            resolve();
-          };
-          img.onerror = resolve;
-          img.src = window._capturedImageDataUrl;
-        });
-      } else {
-        // 플레이스홀더 (Vision 연동 전 or 카메라 없을 때)
-        cctx.fillStyle = '#f0f4f8';
-        cctx.fillRect(0, 0, CW, CH);
-        cctx.fillStyle = '#1A6FBF';
-        cctx.font = 'bold 28px sans-serif';
-        cctx.textAlign = 'center';
-        cctx.fillText('작업계획서', CW / 2, CH / 2 - 40);
-        cctx.fillStyle = '#555';
-        cctx.font = '22px sans-serif';
-        cctx.fillText(sessionData.location || '', CW / 2, CH / 2 + 10);
-        cctx.fillText(sessionData.date || '', CW / 2, CH / 2 + 50);
-        cctx.textAlign = 'left';
-      }
-
-      // 우상단: 체크리스트
-      const clResult = results.find(r => r.label.startsWith('체크리스트'));
-      if (clResult && clResult.ok && clResult.canvas) {
-        cctx.drawImage(clResult.canvas, CW, 0, CW, CH);
-      }
-
-      // 좌하단: TBM 회의록
-      const tbmResult = results.find(r => r.label === 'TBM 회의록');
-      if (tbmResult && tbmResult.ok && tbmResult.canvas) {
-        cctx.drawImage(tbmResult.canvas, 0, CH, CW, CH);
-      }
-
-      // 우하단: 작업계획도
-      const wpResult = results.find(r => r.label === '작업계획도');
-      if (wpResult && wpResult.ok && wpResult.canvas) {
-        cctx.drawImage(wpResult.canvas, CW, CH, CW, CH);
-      }
-
-      // 경계선 (얇은 구분선)
-      cctx.strokeStyle = '#cccccc';
-      cctx.lineWidth   = 2;
-      cctx.beginPath();
-      cctx.moveTo(CW, 0); cctx.lineTo(CW, CH * 2);  // 세로 중앙선
-      cctx.moveTo(0, CH); cctx.lineTo(CW * 2, CH);  // 가로 중앙선
-      cctx.stroke();
-
-      // ── 합본 다운로드 ──
+      // ── 합본 저장 ──
       setSaveProgress('⏳ 저장 중...');
-      const saveResult = await downloadCanvas(combined, `${prefix}.jpg`);
+      const saveResult = await downloadBlob(blob, `${prefix}.jpg`);
       if (saveResult === 'cancelled') {
         // 아이폰 공유시트를 닫음 — 저장 안 됐으므로 완료·이력 처리 없이 미리보기에 머무름
         setSaveProgress('');
         showToast('⚠️ 저장이 취소됐어요. 다시 눌러 "이미지 저장"을 선택하세요');
         return;
       }
+      _preparedDoc = null;
 
       // ── 완료 화면 업데이트 ──
       const doneSubEl   = document.getElementById('done-sub');
@@ -4550,6 +4588,7 @@ const sketchImages = {
         const destW = sx(c6Adj.w);
         const destH = sy(c6Adj.h);
         ctx.drawImage(freeImg, destX, destY, destW, destH);
+        releaseCanvas(freeImg);
       }
     }
 
@@ -4598,7 +4637,8 @@ const sketchImages = {
       ctx.fillStyle = '#000000';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText(String(text), sx(coord.x), sy(coord.y));
+      if (coord.maxW) ctx.fillText(String(text), sx(coord.x), sy(coord.y), sx(coord.maxW));
+      else ctx.fillText(String(text), sx(coord.x), sy(coord.y));
     }
 
     // ── 체크마크 헬퍼 ──
@@ -4636,10 +4676,40 @@ const sketchImages = {
     });
 
     // ── 4. 위험성평가 (selectedRisks 실데이터, 최대 4행) ──
-    selectedRisks.forEach((r, i) => {
-      const n = i + 1;
-      if (tbmCoords['risk'+n+'_hazard']) drawText(r.hazard,  tbmCoords['risk'+n+'_hazard']);
-      if (tbmCoords['risk'+n+'_action']) drawText(r.action,  tbmCoords['risk'+n+'_action']);
+    // 칸 안에 한 줄로 안 들어가면 두 줄로 나누고, 그래도 넘치면 글자를 줄인다
+    function drawInCell(text, x, w, top, h) {
+      if (!text) return;
+      const setFont = fs => { ctx.font = 'bold ' + Math.round(fs * SCALE) + 'px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif'; };
+      const fits = t => ctx.measureText(t).width <= sx(w);
+      let fs = 34, lines = [String(text)];
+      setFont(fs);
+      if (!fits(lines[0])) {
+        const words = String(text).split(' ');
+        for (fs = 30; fs >= 18; fs -= 2) {
+          setFont(fs);
+          let n = words.length;
+          while (n > 1 && !fits(words.slice(0, n).join(' '))) n--;
+          lines = [words.slice(0, n).join(' '), words.slice(n).join(' ')].filter(Boolean);
+          if (lines.every(fits)) break;
+        }
+      }
+      ctx.fillStyle = '#000000'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const lh = fs * 1.12;
+      lines.forEach((t, k) => ctx.fillText(t, sx(x), sy(top + h / 2 + (k - (lines.length - 1) / 2) * lh), sx(w)));
+      ctx.textBaseline = 'alphabetic';
+    }
+    tbmRiskRows.forEach((row, i) => {
+      const risk = selectedRisks[i];
+      if (risk) {
+        drawInCell(risk.hazard, 364, 312, row.top, row.h);
+        drawInCell(risk.action, 694, 362, row.top, row.h);
+      } else {
+        // 배경에 미리 찍힌 「완료」 체크를 지우고 빈 네모로 — 고르지 않은 줄이 완료로 나가지 않게
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(sx(1066), sy(row.box - 28), sx(34), sy(31));
+        ctx.strokeStyle = '#333333'; ctx.lineWidth = 0.8;
+        ctx.strokeRect(sx(1070), sy(row.box - 24), sx(24), sy(24));
+      }
     });
 
     // ── 5. 일일중점관리 체크 (1순위 위험요인 → 카테고리 매핑) ──
@@ -4920,6 +4990,7 @@ const sketchImages = {
     try {
       const canvas = await generateWihaeCanvas();
       document.getElementById('wihae-modal-img').src = canvas.toDataURL('image/jpeg', 0.92);
+      releaseCanvas(canvas);
       document.getElementById('wihae-modal').style.display = 'flex';
     } catch (e) {
       showToast('생성 실패: ' + e.message);
@@ -4963,6 +5034,7 @@ const sketchImages = {
       const modal  = document.getElementById('workplan-modal');
       const img    = document.getElementById('workplan-modal-img');
       img.src      = canvas.toDataURL('image/jpeg', 0.92);
+      releaseCanvas(canvas);
       modal.style.display = 'flex';
     } catch(e) {
       alert('생성 실패: ' + e.message);
@@ -4984,7 +5056,7 @@ const sketchImages = {
   // ══════════════════════════════════════════════
   // 체크리스트 Canvas 합성 (공종 인덱스 0~8)
   // ══════════════════════════════════════════════
-  async function generateChecklistCanvas(gongIdx) {
+  async function generateChecklistCanvas(code) {
     const SCALE = 0.5;
     const W = 827, H = 1170;  // 200dpi 기준 절반 (≒96dpi 출력용)
 
@@ -4994,9 +5066,10 @@ const sketchImages = {
     const ctx = canvas.getContext('2d');
 
     // ── 1. 배경 이미지 로드 ──
-    const base64Fn = CL_PAGE_BASES[gongIdx];
-    const base64   = base64Fn ? base64Fn() : null;
-    if (!base64) throw new Error('체크리스트 배경 이미지 없음 (공종' + (gongIdx+1) + ')');
+    const coords = clForms[code];
+    const base64 = coords ? coords.base() : null;
+    if (!base64) throw new Error('체크리스트 양식 없음 (' + code + ')');
+    if (clChecks.code !== code) throw new Error('체크리스트를 다시 확인해주세요');
 
     await new Promise((resolve, reject) => {
       const img = new Image();
@@ -5004,11 +5077,6 @@ const sketchImages = {
       img.onerror = () => reject(new Error('배경 이미지 로드 실패'));
       img.src = base64;
     });
-
-    // ── 2. 좌표 세트 선택 ──
-    const pageKey = CL_PAGE_KEYS[gongIdx];
-    const coords  = clCoords[pageKey];
-    if (!coords) throw new Error('clCoords.' + pageKey + ' 없음');
 
     // ── 3. 헬퍼 ──
     const sx = v => Math.round(v * SCALE);
@@ -5021,8 +5089,16 @@ const sketchImages = {
       ctx.fillStyle    = '#000000';
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign    = 'left';
-      ctx.fillText(text, sx(coord.x), sy(coord.y));
+      if (coord.maxW) ctx.fillText(text, sx(coord.x), sy(coord.y), sx(coord.maxW));
+      else ctx.fillText(text, sx(coord.x), sy(coord.y));
     }
+
+    // ── 체크 표시: 체크한 항목은 「확인」, 안 한 항목은 「해당없음」 ──
+    ctx.strokeStyle = '#0B3FBF'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    coords.rows.y.forEach((y, i) => {
+      const x = sx(clChecks.done.includes(i) ? coords.rows.ok : coords.rows.na), yy = sy(y);
+      ctx.beginPath(); ctx.moveTo(x-6, yy-1); ctx.lineTo(x-1, yy+5); ctx.lineTo(x+8, yy-8); ctx.stroke();
+    });
 
     // ── 4. 고정값 ──
     drawText('배전설비안전센터',      coords['cl_시공사']);
@@ -5030,6 +5106,8 @@ const sketchImages = {
 
     // ── 5. 일시 (sessionData 기준) ──
     const today = sessionData.date || '';
+    const [cx, cy, cw, ch] = coords['cl_일시'].clear;  // 인쇄된 점(. . .)을 지우고 날짜를 쓴다
+    ctx.fillStyle = '#fff'; ctx.fillRect(sx(cx), sy(cy), sx(cw), sy(ch));
     drawText(today, coords['cl_일시']);
 
     // ── 6. 확인자 (작업자1 이름) ──
@@ -5054,9 +5132,213 @@ const sketchImages = {
     selectedOutKey = el.getAttribute('data-out-key');
   }
 
+  // ══════════════════════════════════════════════
+  // 안드로이드 뒤로가기 — 화면 이동이 브라우저 기록에 안 남아서 뒤로가기 한 번에 앱이
+  // 닫히고 작성 중이던 내용이 날아갔다. 기록 한 칸(가드)을 깔아두고, 뒤로가기가 오면
+  // 열린 창을 닫거나 현재 화면의 '이전' 버튼을 대신 누른다.
+  // ══════════════════════════════════════════════
+  const BACK_MODALS = [
+    ['sig-modal',           function() { closeSigModal(); }],
+    ['worker-picker-modal', function() { closeWorkerPicker(); }],
+    ['worker-modal',        function() { closeWorkerModal(); }],
+    ['workplan-modal',      function(el) { el.style.display = 'none'; }],
+    ['wihae-modal',         function(el) { el.style.display = 'none'; }],
+    ['guide-modal',         function() { closeGuideBtn(); }],
+  ];
+
+  function ensureBackGuard() {
+    if (!(history.state && history.state.tbmGuard)) {
+      history.pushState({ tbmGuard: true }, '');
+    }
+  }
+
+  window.addEventListener('popstate', function() {
+    // 1) 열린 창이 있으면 그것만 닫는다
+    for (const [id, close] of BACK_MODALS) {
+      const el = document.getElementById(id);
+      if (el && el.style.display && el.style.display !== 'none') {
+        close(el);
+        ensureBackGuard();
+        return;
+      }
+    }
+    const active = document.querySelector('.screen.active');
+    const id = active ? active.id : 's-main';
+    // 2) 메인: 한 번 더 누르면 종료
+    if (id === 's-main') {
+      showToast('뒤로가기를 한 번 더 누르면 종료돼요');
+      return;
+    }
+    // 3) 완료 화면 → 메인
+    if (id === 's-done') { go('s-main'); ensureBackGuard(); return; }
+    // 4) 그 밖의 화면 → 화면 상단 '이전' 버튼과 똑같이 동작
+    const backBtn = active.querySelector('.header-back');
+    if (backBtn) backBtn.click();
+    ensureBackGuard();
+  });
+
+  // ══════════════════════════════════════════════
+  // 작성 중 작업 저장·이어하기 — 안드로이드는 다른 앱(카톡·카메라)에 다녀오는 사이
+  // 앱을 종료·재시작하므로, 화면 이동·백그라운드 전환 때마다 진행 상황을 저장해 둔다.
+  // ══════════════════════════════════════════════
+  const DRAFT_KEY     = 'tbm_draft';
+  const DRAFT_IMG_KEY = 'tbm_draftPlanImg';
+  const DRAFT_SCREENS = {
+    's-camera':'사진 등록', 's-confirm':'정보 입력', 's-gong':'공종 선택', 's-risk':'위험성평가',
+    's-checklist':'체크리스트', 's-sketch':'작업계획도', 's-sketch-free':'작업계획도',
+    's-outrigger':'아웃트리거', 's-sig-check':'서명', 's-preview':'미리보기', 's-add-place':'작업장소 입력',
+  };
+
+  function saveDraft() {
+    const active = document.querySelector('.screen.active');
+    if (!active || !DRAFT_SCREENS[active.id]) return;
+    const addInput = document.getElementById('add-place-input');
+    const addTs    = document.getElementById('add-time-start');
+    const addTe    = document.getElementById('add-time-end');
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        savedDate:     getTodayInputStr(),
+        screen:        active.id,
+        mode:          mode,
+        sessionData:   sessionData,
+        selectedGong:  selectedGong,
+        vehicleType:   selectedVehicleType,
+        confirmWorkers: confirmWorkers.map(w => ({ name: w.name, role: w.role })),
+        selectedRisks: selectedRisks,
+        clChecks:      clChecks,
+        sketchIdx:     selectedSketchIdx,
+        freeSyms:      freeSyms,
+        outKey:        selectedOutKey,
+        addPlace:      addInput ? addInput.value : '',
+        addTimeStart:  addTs ? addTs.value : '',
+        addTimeEnd:    addTe ? addTe.value : '',
+      }));
+    } catch(e) {}
+  }
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_IMG_KEY);
+    } catch(e) {}
+  }
+
+  function loadDraft() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch(e) {}
+    if (!d || !DRAFT_SCREENS[d.screen] || d.savedDate !== getTodayInputStr()) return null;
+    // 사진 고르기 전 단계면 이어할 게 없음
+    if (d.screen === 's-camera' && !localStorage.getItem(DRAFT_IMG_KEY)) return null;
+    return d;
+  }
+
+  function renderDraftCard() {
+    const el = document.getElementById('draft-card');
+    if (!el) return;
+    const d = loadDraft();
+    if (!d) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    const kind = d.mode === 'add' ? '추가 작업' : '신규 작업';
+    const place = (d.mode === 'add' ? d.addPlace : (d.sessionData && d.sessionData.location)) || '장소 미입력';
+    el.style.display = 'block';
+    el.innerHTML =
+      '<div style="background:#FFF8E1;border:1.5px solid #FFB300;border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;">' +
+        '<div style="font-size:14px;font-weight:700;margin-bottom:4px;">✏️ 작성 중이던 작업이 있어요</div>' +
+        '<div style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">' +
+          kind + ' · ' + place.replace(/</g, '&lt;') + ' · ' + DRAFT_SCREENS[d.screen] + ' 단계</div>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button onclick="resumeDraft()" style="flex:1;height:40px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;font-family:inherit;">이어서 하기</button>' +
+          '<button onclick="discardDraft()" style="flex:0 0 80px;height:40px;border:1px solid var(--border);border-radius:10px;background:#fff;color:#555;font-size:13px;font-family:inherit;">버리기</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function discardDraft() {
+    clearDraft();
+    renderDraftCard();
+  }
+
+  function resumeDraft() {
+    const d = loadDraft();
+    if (!d) { renderDraftCard(); return; }
+
+    mode = d.mode === 'add' ? 'add' : 'new';
+    try { sessionSigs = JSON.parse(localStorage.getItem('tbm_sigs') || '{}'); } catch(e) { sessionSigs = {}; }
+    sessionData = Object.assign({}, d.sessionData);
+    if (d.selectedGong && d.selectedGong.code) selectedGong = d.selectedGong;
+    if (d.vehicleType && VEHICLE_SPECS[d.vehicleType]) selectedVehicleType = d.vehicleType;
+    if (Array.isArray(d.confirmWorkers) && d.confirmWorkers.length) confirmWorkers = d.confirmWorkers;
+    selectedSketchIdx = typeof d.sketchIdx === 'number' ? d.sketchIdx : -1;
+    freeSyms          = d.freeSyms || { circles: [], star: null, tri: null };
+    selectedOutKey    = d.outKey || null;
+    const savedRisks  = Array.isArray(d.selectedRisks) ? d.selectedRisks : [];
+    riskOrder     = savedRisks.map(r => r.hazard);
+    selectedRisks = savedRisks.slice();
+    riskGongCode  = selectedGong.code;
+    clChecks      = (d.clChecks && Array.isArray(d.clChecks.done) && Array.isArray(d.clChecks.na)) ? d.clChecks : { code: null, done: [], na: [] };
+
+    // 작업계획서 사진: 신규=작성 중 사진, 추가=이전 신규작업 사진
+    let img = null;
+    try {
+      img = localStorage.getItem(mode === 'add' ? LAST_PLAN_IMG_KEY : DRAFT_IMG_KEY);
+    } catch(e) {}
+    window._capturedImageDataUrl = img;
+    window._capturedImageSmall   = mode === 'new' ? img : null;
+
+    let target = d.screen;
+    // 체크 기록이 없는 예전 저장본은 체크리스트부터 다시 (전부 해당없음으로 나가는 것 방지)
+    if (clChecks.code !== selectedGong.code && ['s-sketch','s-sketch-free','s-outrigger','s-sig-check','s-preview'].includes(target)) target = 's-checklist';
+    if (target === 's-camera') {
+      // go('s-camera')는 세션을 비우므로, 이동 후 사진만 다시 띄운다
+      go('s-camera');
+      window._capturedImageDataUrl = img;
+      window._capturedImageSmall   = img;
+      try { localStorage.setItem(DRAFT_IMG_KEY, img); } catch(e) {}
+      if (img) showUploadPreview(img);
+      return;
+    }
+
+    go(target);
+
+    // go()가 진입하면서 지우는 그 화면의 선택값을 되살린다
+    if (target === 's-confirm') {
+      confirmWorkers = (Array.isArray(d.confirmWorkers) && d.confirmWorkers.length)
+        ? d.confirmWorkers : confirmWorkers;
+      renderConfirmWorkers();
+    } else if (target === 's-gong') {
+      document.querySelectorAll('#gong-list .select-item').forEach(el => {
+        const code = el.querySelector('.select-code');
+        if (code && code.textContent.trim() === selectedGong.code) el.classList.add('selected');
+      });
+    } else if (target === 's-sketch-free') {
+      selectedSketchIdx = 5;
+      freeSyms = d.freeSyms || { circles: [], star: null, tri: null };
+      freeRenderSyms();
+    } else if (target === 's-outrigger' && selectedOutKey) {
+      const el = document.querySelector('#out-grid .out-card[data-out-key="' + selectedOutKey + '"]');
+      if (el) el.classList.add('selected');
+    } else if (target === 's-add-place') {
+      const inputEl = document.getElementById('add-place-input');
+      if (inputEl) inputEl.value = d.addPlace || '';
+      const ts = document.getElementById('add-time-start');
+      const te = document.getElementById('add-time-end');
+      if (ts && d.addTimeStart) ts.value = d.addTimeStart;
+      if (te && d.addTimeEnd)   te.value = d.addTimeEnd;
+    }
+    saveDraft();
+  }
+
+  // 백그라운드로 갈 때(카톡·카메라 등) 지금 화면의 입력값까지 저장
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') saveDraft();
+  });
+  window.addEventListener('pagehide', saveDraft);
+
   // 앱 최초 로드 시
   renderHistory();
+  renderDraftCard();
   initOnboard();  // 첫 방문이면 온보딩 화면으로
+  // 가드는 로드 시 깔지 않고 첫 화면 이동(탭) 때 깐다 — 크롬은 사용자 조작 없이 추가된
+  // 기록을 뒤로가기에서 건너뛸 수 있어서.
 </script>
 
 <!-- 서비스워커 등록 -->

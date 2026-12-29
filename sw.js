@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tbm-v3';
+const CACHE_NAME = 'tbm-v4';
 
 const STATIC_FILES = [
   './manifest.json',
@@ -6,15 +6,13 @@ const STATIC_FILES = [
   './page9_base.js',
   './wihae_base.js',
   './tbm_base.js',
-  './cl_p1_base.js',
-  './cl_p2_base.js',
-  './cl_p3_base.js',
-  './cl_p4_base.js',
-  './cl_p5_base.js',
-  './cl_p6_base.js',
-  './cl_p7_base.js',
-  './cl_p8_base.js',
-  './cl_p9_base.js',
+  './cl_form_D07.js',
+  './cl_form_D08.js',
+  './cl_form_D17.js',
+  './cl_form_D18.js',
+  './cl_form_D29.js',
+  './cl_form_D32.js',
+  './cl_form_D35.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
 ];
